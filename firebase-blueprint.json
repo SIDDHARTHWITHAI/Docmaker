@@ -1,0 +1,227 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public hero notice board, office hours, hero portrait URL, and WhatsApp contact number.",
+      "type": "object",
+      "properties": {
+        "noticeText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320,
+          "description": "Daily update or notice displayed in the hero cover banner."
+        },
+        "noticeDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Display date label for the daily notice."
+        },
+        "noticeVisible": {
+          "type": "boolean",
+          "description": "Whether the daily notice banner is visible on the public site."
+        },
+        "officeHours": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Office consultation hours."
+        },
+        "heroPhotoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "^(https?://|/assets/).+$",
+          "description": "URL or local asset path for Siddharth's hero portrait."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^$|^[0-9]{10,15}$",
+          "description": "Digits-only WhatsApp number including country code."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "noticeText",
+        "noticeDate",
+        "noticeVisible",
+        "officeHours",
+        "heroPhotoUrl",
+        "whatsappNumber",
+        "updatedAt"
+      ]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Core consultancy or E-Khata showcase service card.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["core", "ekhata"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "notice": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "order": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "description",
+        "notice",
+        "order",
+        "active",
+        "updatedAt"
+      ]
+    },
+    "RequiredDocumentItem": {
+      "title": "RequiredDocumentItem",
+      "description": "Property documentation checklist requirement item.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "order": {
+          "type": "integer"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "note",
+        "order",
+        "active",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Client consultation request submitted from the public contact form.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]{7,20}$"
+        },
+        "serviceNeeded": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "taxEstimateSummary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "phone",
+        "serviceNeeded",
+        "message",
+        "taxEstimateSummary",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Marker document designating an authorized admin UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Singleton public configuration document stored at siteSettings/main."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Editable core consultancy and E-Khata showcase services."
+    },
+    "/requiredDocuments/{documentId}": {
+      "schema": { "$ref": "#/entities/RequiredDocumentItem" },
+      "description": "Editable required property documents checklist items."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "PII-protected client consultation inquiries. Public create only; admin-only read/update/delete."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UID registry."
+    }
+  }
+}

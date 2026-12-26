@@ -1,0 +1,228 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Helper Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'KIRANKALGI143@gmail.com' &&
+          request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ---- Validation Blueprints (synced with firebase-blueprint.json) ----
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'noticeText',
+          'noticeDate',
+          'noticeVisible',
+          'officeHours',
+          'heroPhotoUrl',
+          'whatsappNumber',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'noticeText',
+          'noticeDate',
+          'noticeVisible',
+          'officeHours',
+          'heroPhotoUrl',
+          'whatsappNumber',
+          'updatedAt'
+        ]) &&
+        data.noticeText is string && data.noticeText.size() >= 1 && data.noticeText.size() <= 320 &&
+        data.noticeDate is string && data.noticeDate.size() >= 1 && data.noticeDate.size() <= 40 &&
+        data.noticeVisible is bool &&
+        data.officeHours is string && data.officeHours.size() >= 1 && data.officeHours.size() <= 100 &&
+        data.heroPhotoUrl is string && data.heroPhotoUrl.size() >= 1 && data.heroPhotoUrl.size() <= 1000 &&
+        data.heroPhotoUrl.matches('^(https?://|/assets/).+$') &&
+        data.whatsappNumber is string && data.whatsappNumber.size() <= 20 &&
+        data.whatsappNumber.matches('^$|^[0-9]{10,15}$') &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidServiceItem(data) {
+      return data.keys().hasAll([
+          'title',
+          'category',
+          'description',
+          'notice',
+          'order',
+          'active',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title',
+          'category',
+          'description',
+          'notice',
+          'order',
+          'active',
+          'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+        data.category is string && data.category in ['core', 'ekhata'] &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 400 &&
+        data.notice is string && data.notice.size() <= 200 &&
+        data.order is int && data.order >= 0 && data.order <= 999 &&
+        data.active is bool &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidRequiredDocument(data) {
+      return data.keys().hasAll([
+          'title',
+          'note',
+          'order',
+          'active',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title',
+          'note',
+          'order',
+          'active',
+          'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+        data.note is string && data.note.size() <= 200 &&
+        data.order is int && data.order >= 0 && data.order <= 999 &&
+        data.active is bool &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'name',
+          'phone',
+          'serviceNeeded',
+          'message',
+          'taxEstimateSummary',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'phone',
+          'serviceNeeded',
+          'message',
+          'taxEstimateSummary',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20 &&
+        data.phone.matches('^[0-9+\\-\\s()]{7,20}$') &&
+        data.serviceNeeded is string && data.serviceNeeded.size() >= 2 && data.serviceNeeded.size() <= 120 &&
+        data.message is string && data.message.size() <= 1000 &&
+        data.taxEstimateSummary is string && data.taxEstimateSummary.size() <= 300 &&
+        data.status is string && data.status in ['new', 'contacted', 'completed'] &&
+        data.createdAt is timestamp;
+    }
+
+    // ---- Collection Rules ----
+
+    // Public site settings (daily updates, hero photo, office hours, WhatsApp)
+    match /siteSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'main';
+      allow create: if isValidId(settingId) && settingId == 'main' &&
+        isValidSiteSettings(incoming()) && isAdmin();
+      allow update: if isValidId(settingId) && settingId == 'main' &&
+        isValidSiteSettings(incoming()) && isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'noticeText',
+          'noticeDate',
+          'noticeVisible',
+          'officeHours',
+          'heroPhotoUrl',
+          'whatsappNumber',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(settingId) && settingId == 'main' && isAdmin();
+    }
+
+    // Editable consultancy & E-Khata showcase services (publicly readable)
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isValidId(serviceId) &&
+        isValidServiceItem(incoming()) && isAdmin();
+      allow update: if isValidId(serviceId) &&
+        isValidServiceItem(incoming()) && isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'category',
+          'description',
+          'notice',
+          'order',
+          'active',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // Editable required documents checklist (publicly readable)
+    match /requiredDocuments/{documentId} {
+      allow get: if isValidId(documentId);
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isValidId(documentId) &&
+        isValidRequiredDocument(incoming()) && isAdmin();
+      allow update: if isValidId(documentId) &&
+        isValidRequiredDocument(incoming()) && isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'note',
+          'order',
+          'active',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(documentId) && isAdmin();
+    }
+
+    // Client consultation inquiries (PII isolated: public create only, admin-only read/update/delete)
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        !('updatedAt' in incoming());
+      allow update: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) && isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // Admin UID registry (strictly immutable from client SDKs)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow write: if false;
+    }
+  }
+}

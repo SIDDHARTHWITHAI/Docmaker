@@ -45,7 +45,7 @@ export function DocumentsChecklistSection({ documents }: DocumentsChecklistSecti
 
   function handleDownloadTxt() {
     const lines = [
-      'DOCMAKER - PROPERTY HUB BY SIDDHARTH (Kalaburagi, Karnataka)',
+      'PROPERTY HUB BY SIDDHARTH (Kalaburagi, Karnataka)',
       'Required Documents Checklist',
       `Status: ${completedCount} of ${totalCount} ready (${progressPct}%)`,
       '------------------------------------------------------------',
@@ -63,7 +63,7 @@ export function DocumentsChecklistSection({ documents }: DocumentsChecklistSecti
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'DocMaker-Required-Documents-Checklist.txt';
+    link.download = 'Property-Hub-Required-Documents-Checklist.txt';
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -75,7 +75,7 @@ export function DocumentsChecklistSection({ documents }: DocumentsChecklistSecti
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="print-only hidden mb-6 border-b border-slate-300 pb-4">
           <h1 className="text-2xl font-bold text-slate-900">
-            DocMaker - Property Hub By Siddharth
+            Property Hub By Siddharth
           </h1>
           <p className="text-sm text-slate-600">
             Kalaburagi, Karnataka · Required Documents Checklist

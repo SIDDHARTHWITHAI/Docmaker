@@ -30,7 +30,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
             </div>
             <h2 className="text-xl font-bold text-slate-900 mb-2">Something went wrong</h2>
             <p className="text-sm text-slate-600 mb-6 break-words">
-              Please reload the page to continue using DocMaker.
+              Please reload the page to continue using Property Hub.
             </p>
             <button
               type="button"

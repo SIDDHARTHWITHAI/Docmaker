@@ -65,24 +65,37 @@ export default function App() {
               : DEFAULT_SITE_SETTINGS.officeHours,
           heroPhotoUrl: savedPhoto,
           whatsappNumber:
-            typeof d.whatsappNumber === 'string' ? d.whatsappNumber : '',
+            typeof d.whatsappNumber === 'string' && d.whatsappNumber.trim().length >= 10
+              ? d.whatsappNumber
+              : DEFAULT_SITE_SETTINGS.whatsappNumber,
         });
       }
 
       if (!servicesSnap.empty) {
+        const fetchedServices: ServiceItem[] = servicesSnap.docs.map((docItem) => {
+          const d = docItem.data();
+          return {
+            id: docItem.id,
+            title: String(d.title ?? ''),
+            category: d.category === 'ekhata' ? 'ekhata' : 'core',
+            description: String(d.description ?? ''),
+            notice: String(d.notice ?? ''),
+            order: typeof d.order === 'number' ? d.order : 1,
+            active: d.active !== false,
+          };
+        });
+        const hasBuySell = fetchedServices.some(
+          (s) =>
+            s.id === 'core-property-buy-sell' ||
+            s.title.toLowerCase().includes('buy & sell')
+        );
+        const defaultBuySell = DEFAULT_SERVICES.find(
+          (s) => s.id === 'core-property-buy-sell'
+        );
         setServices(
-          servicesSnap.docs.map((docItem) => {
-            const d = docItem.data();
-            return {
-              id: docItem.id,
-              title: String(d.title ?? ''),
-              category: d.category === 'ekhata' ? 'ekhata' : 'core',
-              description: String(d.description ?? ''),
-              notice: String(d.notice ?? ''),
-              order: typeof d.order === 'number' ? d.order : 1,
-              active: d.active !== false,
-            };
-          })
+          !hasBuySell && defaultBuySell
+            ? [...fetchedServices, defaultBuySell]
+            : fetchedServices
         );
       }
 
@@ -153,6 +166,7 @@ export default function App() {
             <ContactSection settings={settings} services={services} />
           </main>
           <Footer
+            phoneNumber={settings.whatsappNumber}
             onOpenAdmin={() => {
               window.scrollTo({ top: 0 });
               setShowAdmin(true);
@@ -163,7 +177,7 @@ export default function App() {
           <div className="no-print fixed bottom-5 right-5 z-40">
             <WhatsAppButton
               whatsappNumber={settings.whatsappNumber}
-              message="Hello Siddharth, I visited DocMaker - Property Hub and would like assistance."
+              message="Hello Siddharth, I visited Property Hub By Siddharth and would like assistance."
               label="WhatsApp"
               size="md"
               onFallbackClick={() => {

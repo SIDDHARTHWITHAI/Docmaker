@@ -705,7 +705,7 @@ export function AdminPanel({
             </button>
             <span className="h-4 w-px bg-white/20 shrink-0" aria-hidden="true" />
             <h1 className="font-display text-base sm:text-lg font-bold truncate">
-              DocMaker Admin Panel
+              Property Hub Admin Panel
             </h1>
           </div>
 
@@ -1470,7 +1470,7 @@ export function AdminPanel({
                     {filteredInquiries.map((inq) => {
                       const replyHref = buildWhatsAppHref(
                         inq.phone,
-                        `Hello ${inq.name}, this is Siddharth from DocMaker - Property Hub regarding your enquiry for ${inq.serviceNeeded}.`
+                        `Hello ${inq.name}, this is Siddharth from Property Hub regarding your enquiry for ${inq.serviceNeeded}.`
                       );
                       return (
                         <tr key={inq.id} className="align-top hover:bg-slate-50/70">

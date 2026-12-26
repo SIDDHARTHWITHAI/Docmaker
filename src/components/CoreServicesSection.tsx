@@ -1,4 +1,4 @@
-import { ArrowUpRight, Calculator, FileText, Landmark } from 'lucide-react';
+import { ArrowUpRight, Calculator, FileText, Handshake, Landmark } from 'lucide-react';
 import { ServiceItem } from '../types';
 import { buildWhatsAppHref } from '../lib/firebase';
 
@@ -9,10 +9,11 @@ interface CoreServicesSectionProps {
 }
 
 function getCoreIcon(index: number) {
-  const mod = index % 3;
+  const mod = index % 4;
   if (mod === 0) return FileText;
   if (mod === 1) return Calculator;
-  return Landmark;
+  if (mod === 2) return Landmark;
+  return Handshake;
 }
 
 export function CoreServicesSection({
@@ -51,7 +52,9 @@ export function CoreServicesSection({
                   : idx === 1
                     ? 'md:col-span-6 lg:col-span-3'
                     : 'md:col-span-12 lg:col-span-4'
-                : 'md:col-span-6 lg:col-span-4';
+                : activeServices.length === 4
+                  ? 'md:col-span-6 lg:col-span-6'
+                  : 'md:col-span-6 lg:col-span-4';
 
             const href = buildWhatsAppHref(
               whatsappNumber,

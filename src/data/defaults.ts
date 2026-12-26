@@ -14,14 +14,24 @@ export function getTodayDateLabel(): string {
   }).format(new Date());
 }
 
+export function formatDisplayPhone(rawNumber: string): string {
+  const digits = rawNumber.replace(/[^0-9]/g, '');
+  const local =
+    digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+  if (local.length === 10) {
+    return `+91 ${local.slice(0, 5)} ${local.slice(5)}`;
+  }
+  return rawNumber || '+91 95903 91136';
+}
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   noticeText:
-    'Wish you a Happy New Year 2027! May this year bring peace, prosperity, and success to you and your family. Thank you for trusting DocMaker - Property Hub By Siddharth for your property documentation, tax calculation, and E-Khata needs in Kalaburagi.',
+    'Wish you a Happy New Year 2027! May this year bring peace, prosperity, and success to you and your family. Thank you for trusting Property Hub By Siddharth for your property documentation, tax calculation, and E-Khata needs in Kalaburagi.',
   noticeDate: getTodayDateLabel(),
   noticeVisible: true,
   officeHours: 'Mon–Sat: 10:00 AM–6:30 PM · Sun: By Appointment',
   heroPhotoUrl: DEFAULT_HERO_PHOTO_URL,
-  whatsappNumber: '',
+  whatsappNumber: '919590391136',
 };
 
 export const DEFAULT_SERVICES: ServiceItem[] = [
@@ -53,6 +63,16 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
       'Guided assistance for new digital E-Khata applications, data mismatch corrections, GPS geotagging preparation, and municipal record updates.',
     notice: 'Ensure Aadhaar name matches sale deed records before submission.',
     order: 3,
+    active: true,
+  },
+  {
+    id: 'core-property-buy-sell',
+    title: 'Property Buy & Sell',
+    category: 'core',
+    description:
+      'End-to-end assistance for buying and selling residential plots, houses, and commercial properties in Kalaburagi with title verification and smooth registration guidance.',
+    notice: 'Complete document check recommended before finalizing any deal.',
+    order: 4,
     active: true,
   },
   {

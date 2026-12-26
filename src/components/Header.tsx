@@ -26,7 +26,7 @@ export function Header({ whatsappNumber, onBookConsultation }: HeaderProps) {
           href="#hero"
           className="font-display text-lg font-bold tracking-tight text-navy-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 rounded-sm"
         >
-          DocMaker
+          Property Hub
         </a>
 
         {/* Zone 2: Concise single-line navigation links */}

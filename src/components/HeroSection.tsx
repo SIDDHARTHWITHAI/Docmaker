@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowRight, Megaphone, MessageCircle, User } from 'lucide-react';
 import { SiteSettings } from '../types';
-import { DEFAULT_HERO_PHOTO_URL, getTodayDateLabel } from '../data/defaults';
+import { DEFAULT_HERO_PHOTO_URL, formatDisplayPhone, getTodayDateLabel } from '../data/defaults';
 import { WhatsAppButton } from './WhatsAppButton';
 
 interface HeroSectionProps {
@@ -51,6 +51,13 @@ export function HeroSection({ settings, onBookConsultation }: HeroSectionProps) 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium tracking-wide text-gold-300">
                 <span>Kalaburagi, Karnataka</span>
                 <span aria-hidden="true" className="text-slate-500">·</span>
+                <a
+                  href={`tel:+${settings.whatsappNumber || '919590391136'}`}
+                  className="font-mono-tabular text-white hover:text-gold-300 transition-colors"
+                >
+                  {formatDisplayPhone(settings.whatsappNumber)}
+                </a>
+                <span aria-hidden="true" className="text-slate-500">·</span>
                 <span>10+ Years Experience</span>
                 <span aria-hidden="true" className="text-slate-500">·</span>
                 <span>{settings.officeHours}</span>
@@ -64,8 +71,8 @@ export function HeroSection({ settings, onBookConsultation }: HeroSectionProps) 
                     textWrap: 'balance',
                   }}
                 >
-                  DocMaker <span className="text-gold-300">—</span> Property Hub{' '}
-                  <span className="block sm:inline text-slate-200 font-semibold">
+                  Property Hub{' '}
+                  <span className="block sm:inline text-gold-300 font-semibold">
                     By Siddharth
                   </span>
                 </h1>
@@ -148,7 +155,7 @@ export function HeroSection({ settings, onBookConsultation }: HeroSectionProps) 
               {!imgFailed ? (
                 <img
                   src={photoSrc}
-                  alt="Siddharth — Property Tax and Documentation Consultant at DocMaker Property Hub, Kalaburagi"
+                  alt="Siddharth — Property Tax and Documentation Consultant at Property Hub, Kalaburagi"
                   referrerPolicy="no-referrer"
                   onError={() => setImgFailed(true)}
                   className="w-full h-full object-cover object-center flex-1"

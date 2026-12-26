@@ -1,19 +1,27 @@
 import { Lock } from 'lucide-react';
+import { formatDisplayPhone } from '../data/defaults';
 
 interface FooterProps {
+  phoneNumber?: string;
   onOpenAdmin: () => void;
 }
 
-export function Footer({ onOpenAdmin }: FooterProps) {
+export function Footer({ phoneNumber = '919590391136', onOpenAdmin }: FooterProps) {
   return (
     <footer className="bg-navy-950 text-slate-300 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div className="text-center sm:text-left">
           <p className="text-sm font-medium text-white">
-            © 2026 DocMaker - Property Hub By Siddharth | Kalaburagi, Karnataka
+            © 2026 Property Hub By Siddharth | Kalaburagi, Karnataka
           </p>
           <p className="text-xs text-slate-400 mt-1">
-            Property Documentation · Tax Calculation · E-Khata Consultancy
+            Property Documentation · Tax Calculation · E-Khata Consultancy ·{' '}
+            <a
+              href={`tel:+${phoneNumber}`}
+              className="font-mono-tabular text-slate-300 hover:text-gold-300 transition-colors"
+            >
+              {formatDisplayPhone(phoneNumber)}
+            </a>
           </p>
         </div>
 

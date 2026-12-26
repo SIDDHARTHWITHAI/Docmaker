@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, MapPin, MessageCircle, User } from 'lucide-react';
+import { Clock, MapPin, MessageCircle, Phone, User } from 'lucide-react';
 import { ServiceItem, SiteSettings } from '../types';
-import { DEFAULT_HERO_PHOTO_URL } from '../data/defaults';
+import { DEFAULT_HERO_PHOTO_URL, formatDisplayPhone } from '../data/defaults';
 import { buildWhatsAppHref } from '../lib/firebase';
 
 interface ContactSectionProps {
@@ -113,10 +113,25 @@ export function ContactSection({ settings, services }: ContactSectionProps) {
                     Office Location
                   </div>
                   <p className="text-sm text-slate-600 mt-0.5">
-                    DocMaker - Property Hub By Siddharth
+                    Property Hub By Siddharth
                     <br />
                     Kalaburagi, Karnataka
                   </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5">
+                <Phone className="w-5 h-5 text-gold-600 mt-0.5 shrink-0" aria-hidden="true" />
+                <div>
+                  <div className="text-sm font-semibold text-navy-900">
+                    Phone / WhatsApp
+                  </div>
+                  <a
+                    href={`tel:+${settings.whatsappNumber || '919590391136'}`}
+                    className="font-mono-tabular text-sm font-medium text-navy-900 hover:text-gold-600 transition-colors mt-0.5 inline-block"
+                  >
+                    {formatDisplayPhone(settings.whatsappNumber)}
+                  </a>
                 </div>
               </div>
 
